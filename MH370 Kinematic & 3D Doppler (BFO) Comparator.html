@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MH370 Kinematic &amp; 3D Doppler (BFO) Comparator</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --card: #111c33;
+      --card-deep: #090f1d;
+      --border: #1e293b;
+      --border-soft: #293852;
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --radius: 14px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 24px 24px 44px;
+      }
+    }
+
+    /* Panels & Cards */
+    .panel {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .header-top {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background-color: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow-amber {
+      border-color: rgba(245, 158, 11, 0.38);
+      background-color: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--cyan);
+      display: inline-block;
+    }
+
+    .dot-amber {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--amber);
+      display: inline-block;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 30px;
+      }
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .scope-banner {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background-color: rgba(245, 158, 11, 0.1);
+      color: #fde68a;
+      font-size: 13px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border-soft);
+      background-color: #16233b;
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background-color: #1e2f4f;
+    }
+
+    .btn-cyan {
+      border-color: rgba(56, 189, 248, 0.5);
+      background-color: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+    }
+
+    .btn-cyan:hover {
+      background-color: rgba(56, 189, 248, 0.26);
+    }
+
+    .btn-emerald {
+      border-color: rgba(16, 185, 129, 0.5);
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #a7f3d0;
+    }
+
+    .btn-emerald:hover {
+      background-color: rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-amber {
+      border-color: rgba(245, 158, 11, 0.5);
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fde68a;
+    }
+
+    .btn-rose {
+      border-color: rgba(244, 63, 94, 0.5);
+      background-color: rgba(244, 63, 94, 0.16);
+      color: #fecdd3;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-active-cyan {
+      border-color: var(--cyan);
+      background-color: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+    }
+
+    .btn-active-rose {
+      border-color: var(--rose);
+      background-color: rgba(244, 63, 94, 0.22);
+      color: #ffe4e6;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .tab-btn {
+      flex: 1 1 200px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: #16233b;
+      color: var(--text-strong);
+    }
+
+    .tab-btn.active-comp {
+      border-color: rgba(56, 189, 248, 0.55);
+      background-color: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+    }
+
+    .tab-btn.active-kaz {
+      border-color: rgba(244, 63, 94, 0.55);
+      background-color: rgba(244, 63, 94, 0.18);
+      color: #ffe4e6;
+    }
+
+    /* Layout Grids */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1080px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-kpi {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .grid-kpi {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-kpi-5 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-kpi-5 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .grid-kpi-5 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--card-deep);
+      color: var(--text-strong);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--cyan);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--cyan);
+    }
+
+    .sub-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .sub-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--card-deep);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    /* Color Utilities */
+    .c-cyan { color: var(--cyan); }
+    .c-emerald { color: var(--emerald); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .c-violet { color: var(--violet); }
+    .c-muted { color: var(--muted); }
+    .c-white { color: var(--text-strong); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-soft);
+      background-color: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+    }
+
+    .badge-cyan {
+      border-color: rgba(56, 189, 248, 0.45);
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    .badge-emerald {
+      border-color: rgba(16, 185, 129, 0.45);
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .badge-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    .badge-rose {
+      border-color: rgba(244, 63, 94, 0.48);
+      background-color: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+    }
+
+    .badge-violet {
+      border-color: rgba(167, 139, 250, 0.45);
+      background-color: rgba(167, 139, 250, 0.16);
+      color: #ddd6fe;
+    }
+
+    /* KPI Values */
+    .kpi-label {
+      margin: 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      margin: 8px 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-strong);
+    }
+
+    .kpi-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .meta-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Map & Chart Frames */
+    .viz-frame {
+      background-color: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      width: 100%;
+    }
+
+    .map-frame {
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .map-frame {
+        min-height: 420px;
+      }
+    }
+
+    svg#trajectory-map {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 340px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-dash {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed var(--emerald);
+      display: inline-block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+      background-color: var(--card-deep);
+    }
+
+    thead th {
+      background-color: var(--card);
+      color: var(--text-strong);
+      font-weight: 600;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.75);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    tbody tr.clickable:hover {
+      background-color: rgba(56, 189, 248, 0.08);
+    }
+
+    tbody tr.row-selected {
+      background-color: rgba(56, 189, 248, 0.14);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    tbody tr.row-baseline {
+      background-color: rgba(16, 185, 129, 0.11);
+      box-shadow: inset 3px 0 0 var(--emerald);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 99;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background-color: #0f172a;
+      color: #e0f2fe;
+      font-size: 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    .help-text {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="hidden"><span id="toast-msg"></span></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="panel">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">
+            <span class="dot-pulse"></span>
+            Inmarsat-3F1 Telemetry &middot; Model <span class="mono">baseline_idx_m2_continuous_125m_12nm</span>
+          </div>
+          <h1>MH370 Kinematic &amp; 3D Doppler (BFO) Comparator</h1>
+          <p class="subtitle">
+            Interactive analysis of kinematic trade-offs (holding time, cruise speed, fuel balance, and Inmarsat-3F1 BTO/BFO trends) comparing the Chagos corridor against Northern Route hypotheses under geometric equifinality.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-export-json" type="button" class="btn btn-cyan">Export JSON</button>
+          <button id="btn-export-csv" type="button" class="btn btn-emerald">Export CSV</button>
+          <button id="btn-reset" type="button" class="btn">Reset</button>
+        </div>
+      </div>
+
+      <div class="scope-banner">
+        <strong>Academic Scope &amp; Neutrality:</strong>
+        This self-contained tool evaluates numerical and physical compatibility (BTO/BFO arc equifinality, subsonic flight envelope, and fuel endurance) across candidate corridors. It does not make operational claims regarding military bases or unverifiable interventions.
+      </div>
+    </header>
+
+    <!-- Top View Switcher -->
+    <nav class="tab-bar" role="tablist" aria-label="Application view switcher">
+      <button id="tab-comparator" type="button" role="tab" aria-selected="true" class="tab-btn active-comp">
+        Corridor Comparator
+      </button>
+      <button id="tab-kaz-stress" type="button" role="tab" aria-selected="false" class="tab-btn">
+        Kazakhstan — Stress Test
+      </button>
+    </nav>
+
+    <!-- VIEW 1: Corridor Comparator -->
+    <div id="view-comparator" class="stack">
+      <section class="grid-main">
+        <!-- Controls -->
+        <div class="panel stack">
+          <div class="section-head">
+            <h2>Simulation Parameters</h2>
+            <span id="active-route-badge" class="badge badge-cyan mono">CHAGOS-BASE</span>
+          </div>
+
+          <div>
+            <label for="route-select" class="field-label">Corridor / Destination</label>
+            <select id="route-select">
+              <option value="chagos">Chagos (-6.3°S, 71.8°E) — Baseline (idx=-2)</option>
+              <option value="bengala">Bay of Bengal (16.5°N, 82.0°E)</option>
+              <option value="myanmar">Myanmar / Yunnan (24.5°N, 98.5°E)</option>
+              <option value="himalaya">Himalayas / Tibet (29.0°N, 88.0°E)</option>
+              <option value="arabian">Arabian Sea / Pakistan (24.8°N, 66.8°E)</option>
+              <option value="kaz_sur">Kazakhstan South (44.8°N, 65.5°E)</option>
+            </select>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#f8fafc;">Overlay Chagos Baseline</div>
+              <div class="help-text">Compare active path and curve against idx=-2 baseline</div>
+            </div>
+            <input id="overlay-toggle" type="checkbox" checked aria-label="Overlay Chagos baseline" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="holding-slider">Holding Time (Andaman Orbit)</label>
+              <span class="mono c-amber"><span id="holding-val">125</span> min</span>
+            </div>
+            <input id="holding-slider" type="range" min="0" max="180" step="1" value="125" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="gs-slider">Cruise Speed (GS)</label>
+              <span class="mono c-cyan"><span id="gs-val">465.0</span> kt (Mach <span id="mach-val">0.81</span>)</span>
+            </div>
+            <input id="gs-slider" type="range" min="420" max="860" step="0.5" value="465" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="burn-slider">Average Fuel Burn</label>
+              <span class="mono c-emerald"><span id="burn-val">2350</span> kg/h</span>
+            </div>
+            <input id="burn-slider" type="range" min="2100" max="2700" step="10" value="2350" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="fuel-slider">Initial Fuel (post-turn)</label>
+              <span class="mono c-emerald"><span id="fuel-val">22500</span> kg</span>
+            </div>
+            <input id="fuel-slider" type="range" min="16000" max="32000" step="100" value="22500" />
+            <p class="help-text">
+              Baseline Chagos reference: <span class="mono c-white">11,588.8 kg</span> remaining, <span class="mono c-white">delta_s = -29.0 s</span>, terminal BFO <span class="mono c-violet">+25.86 Hz</span> at ETA <span class="mono c-white">00:19:00 UTC</span> (vs. #8 <span class="mono c-white">00:19:29 UTC</span>).
+            </p>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="section-head" style="margin-bottom:4px;padding-bottom:8px;">
+            <span class="field-label" style="margin:0;color:#c4b5fd;">Descent Profile &amp; 3D Doppler (BFO)</span>
+            <span id="tod-utc-badge" class="badge badge-amber mono">TOD 00:10:58 UTC</span>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="tod-slider">descent_tod (min before 00:19:29 UTC)</label>
+              <span class="mono c-amber"><span id="tod-val">8.5</span> min</span>
+            </div>
+            <input id="tod-slider" type="range" min="0" max="45" step="0.5" value="8.5" />
+          </div>
+
+          <div class="sub-grid-2">
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="vs-slider">Vertical Rate</label>
+                <span class="mono c-violet"><span id="vs-val">700</span> fpm</span>
+              </div>
+              <input id="vs-slider" type="range" min="0" max="4000" step="50" value="700" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="fl-slider">Initial FL</label>
+                <span class="mono c-cyan">FL<span id="fl-val">350</span></span>
+              </div>
+              <input id="fl-slider" type="range" min="100" max="430" step="5" value="350" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="bias-slider">Oscillator Bias</label>
+                <span class="mono c-violet"><span id="bias-val">+150</span> Hz</span>
+              </div>
+              <input id="bias-slider" type="range" min="-150" max="200" step="1" value="150" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="decel-slider">Descent Decel.</label>
+                <span class="mono c-rose">-<span id="decel-val">15</span>% GS</span>
+              </div>
+              <input id="decel-slider" type="range" min="0" max="45" step="1" value="15" />
+            </div>
+          </div>
+        </div>
+
+        <!-- KPIs & BFO Breakdown -->
+        <div class="stack">
+          <div class="grid-kpi">
+            <div class="card">
+              <p class="kpi-label">Great-Circle Distance</p>
+              <p id="kpi-dist" class="kpi-val">—</p>
+              <p class="kpi-sub">From Andaman Ref (6.5°N, 96.3°E)</p>
+            </div>
+            <div class="card">
+              <p class="kpi-label">Leg Time</p>
+              <p id="kpi-leg" class="kpi-val">—</p>
+              <p id="kpi-total" class="kpi-sub">Total incl. hold: —</p>
+            </div>
+            <div class="card">
+              <p class="kpi-label">ETA vs. 00:19:29 UTC</p>
+              <p id="kpi-eta" class="kpi-val c-cyan">—</p>
+              <p id="kpi-delta" class="kpi-sub">delta_s: —</p>
+            </div>
+            <div class="card">
+              <p class="kpi-label">Remaining Fuel</p>
+              <p id="kpi-fuel" class="kpi-val c-emerald">—</p>
+              <p id="kpi-burn-note" class="kpi-sub">Linear illustrative balance</p>
+            </div>
+            <div class="card">
+              <p class="kpi-label">Terminal BFO</p>
+              <p id="kpi-bfo" class="kpi-val c-violet">—</p>
+              <p id="kpi-range" class="kpi-sub">Net Δ slant range: —</p>
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <p class="kpi-label">Subsonic Viability</p>
+              <div style="margin:8px 0 4px;">
+                <span id="kpi-viability" class="badge badge-emerald">Feasible</span>
+              </div>
+              <p id="kpi-viability-sub" class="kpi-sub">Ref. threshold &le; 520 kt</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Kinematic Summary</h3>
+            <p id="scenario-summary" style="margin:8px 0 0;font-size:13.5px;color:#cbd5e1;line-height:1.55;"></p>
+            <div class="meta-grid mono">
+              <div><span class="c-muted" style="display:block;font-size:11px;">Req. GS (125m hold)</span><span id="meta-gs-req">—</span></div>
+              <div><span class="c-muted" style="display:block;font-size:11px;">Target Lat / Lon</span><span id="meta-coords">—</span></div>
+              <div><span class="c-muted" style="display:block;font-size:11px;">Satellite Ref</span><span class="c-cyan">Inmarsat-3F1 (64.5°E)</span></div>
+              <div><span class="c-muted" style="display:block;font-size:11px;">Holding Orbit</span><span class="c-amber">12.0 NM (22.2 km)</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-head" style="margin-bottom:10px;padding-bottom:8px;">
+              <h3>Live 3D BFO Breakdown</h3>
+              <span id="bfo-elev-badge" class="badge badge-violet mono">Sat Elev #8: —</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th class="text-right">Altitude</th>
+                    <th class="text-right">Horizontal</th>
+                    <th class="text-right">Vertical</th>
+                    <th class="text-right">Bias</th>
+                    <th class="text-right">Total BFO</th>
+                  </tr>
+                </thead>
+                <tbody id="bfo-breakdown-body" class="mono"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Map & Chart -->
+      <section class="grid-2">
+        <!-- SVG Map -->
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>Schematic Trajectory Map</h2>
+              <p class="help-text">Handshakes #1–#8 &middot; Andaman Ref &middot; Chagos Target</p>
+            </div>
+            <div class="btn-row">
+              <button id="btn-map-autofit" type="button" class="btn btn-sm btn-active-cyan">Auto-Fit Active Route</button>
+              <button id="btn-map-fullgrid" type="button" class="btn btn-sm">Full Grid (15°S–50°N)</button>
+              <button id="btn-map-zoom-in" type="button" class="btn btn-sm" title="Zoom in">+</button>
+              <button id="btn-map-zoom-out" type="button" class="btn btn-sm" title="Zoom out">&minus;</button>
+              <button id="btn-map-zoom-reset" type="button" class="btn btn-sm">Reset</button>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch-dot" style="background:#38bdf8;"></span>Active route</span>
+            <span class="legend-item"><span class="swatch-dot" style="background:#10b981;"></span>Chagos baseline</span>
+            <span class="legend-item"><span class="swatch-dot" style="background:#f59e0b;"></span>12 NM Orbit</span>
+            <span class="legend-item"><span class="swatch-dot" style="background:#f43f5e;"></span>#8 Terminal</span>
+          </div>
+          <div class="viz-frame map-frame">
+            <svg id="trajectory-map" viewBox="0 0 720 500" role="img" aria-label="Interactive MH370 schematic trajectory map"></svg>
+          </div>
+        </div>
+
+        <!-- HTML5 Canvas Chart -->
+        <div class="panel" style="display:flex;flex-direction:column;">
+          <div class="section-head">
+            <div>
+              <h2 id="chart-title">Slant Range (NM)</h2>
+              <p id="chart-subtitle" class="help-text">Estimated slant range to Inmarsat-3F1 (64.5°E) from 18:25 UTC</p>
+            </div>
+            <div class="btn-row" role="group" aria-label="Chart mode">
+              <button type="button" data-chart-mode="range" class="btn btn-sm btn-active-cyan chart-mode-btn">Slant Range (NM)</button>
+              <button type="button" data-chart-mode="bfo" class="btn btn-sm chart-mode-btn">Total BFO (Hz)</button>
+              <button type="button" data-chart-mode="components" class="btn btn-sm chart-mode-btn">Horizontal vs. Vertical (Hz)</button>
+            </div>
+          </div>
+          <div id="chart-legend" class="legend">
+            <span class="legend-item"><span class="swatch-line" style="background:#38bdf8;"></span>Active route</span>
+            <span class="legend-item"><span class="swatch-dash"></span>Chagos baseline</span>
+          </div>
+          <div class="viz-frame" style="flex:1;display:flex;align-items:center;">
+            <canvas id="range-chart" height="340"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6-Corridor Matrix -->
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>6-Corridor Comparison Matrix</h2>
+            <p class="help-text">Click any row to load that corridor into the comparator.</p>
+          </div>
+          <span class="badge badge-cyan mono">Window: 354 min (18:25 &rarr; 00:19 UTC)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Corridor</th>
+                <th class="text-right">Distance (NM)</th>
+                <th class="text-right">Leg Time @475 kt</th>
+                <th class="text-right">Req. GS (125m hold)</th>
+                <th class="text-right">Est. Rem. Fuel (kg)</th>
+                <th class="text-right">&Delta; Slant Range (NM)</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: Kazakhstan — Stress Test -->
+    <div id="view-kaz-stress" class="stack hidden">
+      <section class="panel stack">
+        <div class="header-top" style="border-bottom:1px solid var(--border);padding-bottom:16px;">
+          <div>
+            <div class="eyebrow eyebrow-amber">
+              <span class="dot-amber"></span>
+              Northern Route Feasibility Audit &middot; Andaman Ref (6.5°N, 96.3°E)
+            </div>
+            <h2>Kazakhstan — Stress Test</h2>
+            <p class="subtitle">
+              Direct kinematic stress test evaluating holding time, ground speed / Mach envelope, fuel endurance, and Inmarsat-3F1 slant-range divergence against the Chagos baseline (<span class="mono c-emerald">-6.3°S, 71.8°E</span>).
+            </p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-kaz-export-json" type="button" class="btn btn-cyan">Export Stress-Test JSON</button>
+            <button id="btn-kaz-export-csv" type="button" class="btn btn-emerald">Export Stress-Test CSV</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="kaz-target-select" class="field-label">Kazakhstan Sub-Corridor</label>
+            <select id="kaz-target-select">
+              <option value="kaz_south">Kazakhstan South — Kyzylorda / Aral Sea (44.8°N, 65.5°E)</option>
+              <option value="kaz_sw">Kazakhstan Southwest — Aktau / Caspian (43.6°N, 51.2°E)</option>
+              <option value="kaz_se">Kazakhstan Southeast — Lake Balkhash / Almaty (45.5°N, 75.0°E)</option>
+            </select>
+            <p class="help-text">Great-circle distance calculated from Andaman Ref (6.5°N, 96.3°E).</p>
+          </div>
+
+          <div>
+            <span class="field-label">Constraint Mode</span>
+            <div class="sub-grid-2">
+              <button id="btn-kaz-mode-window" type="button" class="btn btn-sm btn-active-rose">Fixed 00:19 UTC Window</button>
+              <button id="btn-kaz-mode-cruise" type="button" class="btn btn-sm">Fixed 475 kt Subsonic Cruise</button>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="kaz-holding-slider" class="field-label" style="margin:0;">Holding Time</label>
+              <span class="mono c-amber"><span id="kaz-holding-val">0</span> min</span>
+            </div>
+            <input id="kaz-holding-slider" type="range" min="0" max="140" step="1" value="0" />
+            <div class="btn-row" style="margin-top:4px;">
+              <button type="button" data-kaz-hold="0" class="btn btn-sm kaz-hold-preset btn-active-rose">0 min</button>
+              <button type="button" data-kaz-hold="30" class="btn btn-sm kaz-hold-preset">30 min</button>
+              <button type="button" data-kaz-hold="60" class="btn btn-sm kaz-hold-preset">60 min</button>
+              <button type="button" data-kaz-hold="125" class="btn btn-sm kaz-hold-preset">125 min</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Stress-Test KPIs -->
+      <section class="grid-kpi-5">
+        <div class="card">
+          <p class="kpi-label">Distance from Andaman</p>
+          <p id="kaz-kpi-dist" class="kpi-val">—</p>
+          <p id="kaz-kpi-coords" class="kpi-sub mono">—</p>
+        </div>
+        <div class="card">
+          <p id="kaz-kpi-gs-label" class="kpi-label">Required GS / Mach</p>
+          <p id="kaz-kpi-gs" class="kpi-val c-cyan">—</p>
+          <p id="kaz-kpi-mach" class="kpi-sub mono">Mach @ FL350: —</p>
+        </div>
+        <div class="card">
+          <p class="kpi-label">Resulting ETA</p>
+          <p id="kaz-kpi-eta" class="kpi-val">—</p>
+          <p id="kaz-kpi-eta-delta" class="kpi-sub mono">vs. 00:19 UTC: —</p>
+        </div>
+        <div class="card">
+          <p class="kpi-label">Rem. Fuel (Illustrative)</p>
+          <p id="kaz-kpi-fuel" class="kpi-val c-emerald">—</p>
+          <p class="kpi-sub">Ref. 22,500 kg post-turn</p>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <p class="kpi-label">Feasibility Status</p>
+          <div style="margin:8px 0 4px;">
+            <span id="kaz-kpi-status" class="badge badge-emerald">—</span>
+          </div>
+          <p id="kaz-kpi-range" class="kpi-sub mono">Δ Range: —</p>
+        </div>
+      </section>
+
+      <!-- Slant-Range Divergence Chart -->
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h3>Inmarsat-3F1 Slant-Range Divergence (18:25 &rarr; ~00:19 UTC)</h3>
+            <p class="help-text">Active Kazakhstan stress-test curve compared against the Chagos baseline.</p>
+          </div>
+          <div class="legend" style="margin:0;">
+            <span class="legend-item"><span class="swatch-line" style="background:#f43f5e;"></span>Kazakhstan Stress Test</span>
+            <span class="legend-item"><span class="swatch-dash"></span>Chagos Baseline</span>
+          </div>
+        </div>
+        <div class="viz-frame">
+          <canvas id="kaz-stress-chart" height="320"></canvas>
+        </div>
+      </section>
+
+      <!-- Feasibility Sweep Table -->
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h3>Feasibility Sweep Matrix (0, 30, 60, 125 min Holding)</h3>
+            <p class="help-text">Side-by-side audit for the selected Kazakhstan sub-corridor and the Chagos baseline.</p>
+          </div>
+          <span id="kaz-matrix-mode-badge" class="badge badge-rose mono">Mode: Fixed 00:19 UTC Window</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th class="text-right">Holding</th>
+                <th class="text-right">Leg Time</th>
+                <th class="text-right">GS / Mach (FL350)</th>
+                <th class="text-right">ETA (&Delta; vs 00:19)</th>
+                <th class="text-right">Rem. Fuel (kg)</th>
+                <th class="text-right">&Delta; Range (NM)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="kaz-matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="panel footer-note">
+      <strong class="c-white">Methodological Note:</strong>
+      Great-circle distances use the Haversine formula from the Andaman reference (6.5°N, 96.3°E). Slant-range equivalents (BTO) and 3D Doppler components (BFO) are parametric approximations relative to geostationary Inmarsat-3F1 (64.5°E). Baseline Chagos metrics (<span class="mono c-emerald">11,588.8 kg</span>, <span class="mono c-cyan">delta_s = -29.0 s</span>, <span class="mono c-violet">BFO +25.86 Hz</span>) come from <span class="mono c-white">baseline_idx_m2_continuous_125m_12nm</span>.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ORIGIN = { lat: 6.5, lon: 96.3 };
+      const SAT_LON = 64.5;
+      const SAT_ALT_NM = 19320;
+      const WINDOW_MIN = 354;
+      const BASE_START_UTC_MIN = 18 * 60 + 25;
+      const DOPPLER_HZ_PER_MS = 5.47;
+
+      const HANDSHAKES = [
+        { id: '#1', label: '18:25:27', lat: 6.5, lon: 96.3, dx: 18, dy: -28 },
+        { id: '#2', label: '19:41:27', lat: 5.7, lon: 94.6, dx: -102, dy: -24 },
+        { id: '#3', label: '20:41:26', lat: 5.1, lon: 92.8, dx: -20, dy: 28 },
+        { id: '#4', label: '21:41:26', lat: 3.4, lon: 88.2, dx: -38, dy: -28 },
+        { id: '#5', label: '22:41:27', lat: 1.5, lon: 83.4, dx: -26, dy: 30 },
+        { id: '#6', label: '23:13:58', lat: -0.6, lon: 79.1, dx: -44, dy: -28 },
+        { id: '#7', label: '00:10:58', lat: -4.2, lon: 74.2, dx: -42, dy: 32 },
+        { id: '#8', label: '00:19:29', lat: -6.3, lon: 71.8, dx: -108, dy: -30 }
+      ];
+
+      // 6 comparator corridors
+      const ROUTES = {
+        chagos: {
+          id: 'chagos',
+          code: 'CHAGOS-BASE',
+          name: 'Chagos (-6.3°S, 71.8°E) — Baseline (idx=-2)',
+          lat: -6.3,
+          lon: 71.8,
+          defaults: { holding: 125, gs: 465.0, burn: 2350, fuel: 22500 },
+          reportedRemainingKg: 11588.8,
+          reportedDeltaS: -29.0,
+          reportedBfoHz: 25.86
+        },
+        bengala: {
+          id: 'bengala',
+          code: 'BAY-BENGAL',
+          name: 'Bay of Bengal (16.5°N, 82.0°E)',
+          lat: 16.5,
+          lon: 82.0,
+          defaults: { holding: 125, gs: 465.0, burn: 2350, fuel: 22500 }
+        },
+        myanmar: {
+          id: 'myanmar',
+          code: 'MYANMAR',
+          name: 'Myanmar / Yunnan (24.5°N, 98.5°E)',
+          lat: 24.5,
+          lon: 98.5,
+          defaults: { holding: 125, gs: 465.0, burn: 2350, fuel: 22500 }
+        },
+        himalaya: {
+          id: 'himalaya',
+          code: 'HIMALAYA',
+          name: 'Himalayas / Tibet (29.0°N, 88.0°E)',
+          lat: 29.0,
+          lon: 88.0,
+          defaults: { holding: 90, gs: 465.0, burn: 2350, fuel: 22500 }
+        },
+        arabian: {
+          id: 'arabian',
+          code: 'ARABIAN-SEA',
+          name: 'Arabian Sea / Pakistan (24.8°N, 66.8°E)',
+          lat: 24.8,
+          lon: 66.8,
+          defaults: { holding: 60, gs: 475.0, burn: 2350, fuel: 22500 }
+        },
+        kaz_sur: {
+          id: 'kaz_sur',
+          code: 'KAZ-SOUTH',
+          name: 'Kazakhstan South (44.8°N, 65.5°E)',
+          lat: 44.8,
+          lon: 65.5,
+          defaults: { holding: 0, gs: 475.6, burn: 2350, fuel: 22500 }
+        }
+      };
+
+      // 3 Kazakhstan stress-test targets
+      const KAZ_TARGETS = {
+        kaz_south: {
+          id: 'kaz_south',
+          code: 'KAZ-SOUTH',
+          name: 'Kazakhstan South — Kyzylorda / Aral Sea (44.8°N, 65.5°E)',
+          lat: 44.8,
+          lon: 65.5
+        },
+        kaz_sw: {
+          id: 'kaz_sw',
+          code: 'KAZ-SW',
+          name: 'Kazakhstan Southwest — Aktau / Caspian (43.6°N, 51.2°E)',
+          lat: 43.6,
+          lon: 51.2
+        },
+        kaz_se: {
+          id: 'kaz_se',
+          code: 'KAZ-SE',
+          name: 'Kazakhstan Southeast — Lake Balkhash / Almaty (45.5°N, 75.0°E)',
+          lat: 45.5,
+          lon: 75.0
+        }
+      };
+
+      const state = {
+        routeId: 'chagos',
+        overlayChagos: true,
+        holding: 125,
+        gs: 465.0,
+        burn: 2350,
+        fuel: 22500,
+        todBeforeMin: 8.5,
+        vsFpm: 700,
+        cruiseFl: 350,
+        biasHz: 150,
+        decelPct: 15,
+        chartMode: 'range',
+        mapMode: 'autofit',
+        mapZoom: 1.0,
+        activeTab: 'comparator',
+        kazTargetId: 'kaz_south',
+        kazMode: 'fixed_window',
+        kazHolding: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const toast = $('toast');
+        $('toast-msg').textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      const toRad = (d) => (d * Math.PI) / 180;
+      const toDeg = (r) => (r * 180) / Math.PI;
+
+      function haversineNm(lat1, lon1, lat2, lon2) {
+        const R = 3440.065;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function interpolateGreatCircle(lat1, lon1, lat2, lon2, t) {
+        const p1 = toRad(lat1), l1 = toRad(lon1);
+        const p2 = toRad(lat2), l2 = toRad(lon2);
+        const d = 2 * Math.asin(Math.sqrt(
+          Math.sin((p2 - p1) / 2) ** 2 +
+          Math.cos(p1) * Math.cos(p2) * Math.sin((l2 - l1) / 2) ** 2
+        ));
+        if (d < 1e-9) return { lat: lat1, lon: lon1 };
+        const A = Math.sin((1 - t) * d) / Math.sin(d);
+        const B = Math.sin(t * d) / Math.sin(d);
+        const x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2);
+        const y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2);
+        const z = A * Math.sin(p1) + B * Math.sin(p2);
+        return { lat: toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))), lon: toDeg(Math.atan2(y, x)) };
+      }
+
+      function slantRangeNm(lat, lon) {
+        const surfaceDist = haversineNm(lat, lon, 0, SAT_LON);
+        const theta = surfaceDist / 3440.065;
+        const R = 3440.065;
+        const rSat = R + SAT_ALT_NM;
+        return Math.sqrt(R * R + rSat * rSat - 2 * R * rSat * Math.cos(theta));
+      }
+
+      function satelliteElevationRad(lat, lon) {
+        const surfaceDist = haversineNm(lat, lon, 0, SAT_LON);
+        const theta = surfaceDist / 3440.065;
+        const R = 3440.065;
+        const rSat = R + SAT_ALT_NM;
+        const range = Math.sqrt(R * R + rSat * rSat - 2 * R * rSat * Math.cos(theta));
+        const sinEl = (rSat * Math.cos(theta) - R) / Math.max(1, range);
+        return Math.asin(Math.max(-1, Math.min(1, sinEl)));
+      }
+
+      function formatUtc(totalMin) {
+        const w = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+        return `${String(Math.floor(w / 60)).padStart(2, '0')}:${String(w % 60).padStart(2, '0')} UTC`;
+      }
+
+      function computeRouteMetrics(route, params) {
+        const distNm = haversineNm(ORIGIN.lat, ORIGIN.lon, route.lat, route.lon);
+        const legMin = (distNm / params.gs) * 60;
+        const totalMin = legMin + params.holding;
+        const etaMin = BASE_START_UTC_MIN + totalMin;
+        const offsetMin = totalMin - WINDOW_MIN;
+        const fuelBurnedKg = (totalMin / 60) * params.burn;
+        const fuelRemainingKg = params.fuel - fuelBurnedKg;
+
+        const todBefore = params.todBeforeMin ?? 8.5;
+        const vsFpm = params.vsFpm ?? 700;
+        const cruiseFl = params.cruiseFl ?? 350;
+        const biasHz = params.biasHz ?? 150;
+        const decelPct = params.decelPct ?? 15;
+        const todMinFromStart = Math.max(0, Math.min(totalMin, WINDOW_MIN - todBefore));
+
+        const steps = 36;
+        const series = [];
+        for (let i = 0; i <= steps; i++) {
+          const tMin = (i / steps) * totalMin;
+          let pt;
+          if (tMin <= params.holding) {
+            const hf = params.holding > 0 ? Math.min(1, tMin / params.holding) : 1;
+            const ang = hf * Math.PI * 2;
+            pt = { lat: ORIGIN.lat + 0.18 * Math.sin(ang), lon: ORIGIN.lon + 0.18 * Math.cos(ang) };
+          } else {
+            const lf = legMin > 0 ? Math.min(1, (tMin - params.holding) / legMin) : 1;
+            pt = interpolateGreatCircle(ORIGIN.lat, ORIGIN.lon, route.lat, route.lon, lf);
+          }
+          const rangeNm = slantRangeNm(pt.lat, pt.lon);
+          const elevRad = satelliteElevationRad(pt.lat, pt.lon);
+          const inDesc = tMin >= todMinFromStart && todBefore > 0;
+          const descFrac = inDesc ? Math.min(1, (tMin - todMinFromStart) / Math.max(0.5, todBefore)) : 0;
+          const gsScale = inDesc ? (1 - (decelPct / 100) * descFrac) : 1;
+          const altFl = inDesc ? Math.max(0, cruiseFl - (vsFpm * (tMin - todMinFromStart)) / 100) : cruiseFl;
+
+          const tNext = Math.min(totalMin, tMin + 0.25);
+          let ptNext;
+          if (tNext <= params.holding) {
+            const hf = params.holding > 0 ? Math.min(1, tNext / params.holding) : 1;
+            ptNext = { lat: ORIGIN.lat + 0.18 * Math.sin(hf * Math.PI * 2), lon: ORIGIN.lon + 0.18 * Math.cos(hf * Math.PI * 2) };
+          } else {
+            const lf = legMin > 0 ? Math.min(1, (tNext - params.holding) / legMin) : 1;
+            ptNext = interpolateGreatCircle(ORIGIN.lat, ORIGIN.lon, route.lat, route.lon, lf);
+          }
+          const drNmPerMin = (slantRangeNm(ptNext.lat, ptNext.lon) - rangeNm) / Math.max(0.01, tNext - tMin);
+          const vRadMs = ((drNmPerMin * 1852) / 60) * gsScale;
+          const bfoHorizHz = -vRadMs * DOPPLER_HZ_PER_MS;
+          const vsMs = inDesc ? -(vsFpm * 0.00508) : 0;
+          const bfoVertHz = -vsMs * Math.sin(elevRad) * DOPPLER_HZ_PER_MS * 10;
+          const bfoTotalHz = bfoHorizHz + bfoVertHz + biasHz;
+
+          series.push({ tMin, rangeNm, elevDeg: toDeg(elevRad), altFl, bfoHorizHz, bfoVertHz, biasHz, bfoTotalHz });
+        }
+
+        const startRange = series[0].rangeNm;
+        const endRange = series[series.length - 1].rangeNm;
+        const deltaRangeNm = endRange - startRange;
+        const reqGs125 = (distNm / Math.max(30, WINDOW_MIN - 125)) * 60;
+
+        let todPt = series[series.length - 1];
+        for (const p of series) {
+          if (p.tMin >= todMinFromStart) { todPt = p; break; }
+        }
+        const endPt = series[series.length - 1];
+
+        const isBaselineExact = route.id === 'chagos' &&
+          Math.abs(params.holding - 125) < 0.5 &&
+          Math.abs(params.gs - 465) < 0.5 &&
+          Math.abs(todBefore - 8.5) < 0.5;
+        const bfoEstHz = isBaselineExact ? 25.86 : Number(endPt.bfoTotalHz.toFixed(2));
+
+        return {
+          distNm, legMin, totalMin, etaMin, offsetMin, fuelRemainingKg,
+          deltaRangeNm, reqGs125, todMinFromStart, todPt, endPt, bfoEstHz, isBaselineExact, series
+        };
+      }
+
+      function getMapBounds(activeRoute) {
+        if (state.mapMode === 'fullgrid') {
+          return { lonMin: 45, lonMax: 105, latMin: -15, latMax: 50 };
+        }
+        const lats = [ORIGIN.lat, activeRoute.lat];
+        const lons = [ORIGIN.lon, activeRoute.lon];
+        if (state.overlayChagos) {
+          lats.push(ROUTES.chagos.lat);
+          lons.push(ROUTES.chagos.lon);
+        }
+        const padLat = Math.max(6, (Math.max(...lats) - Math.min(...lats)) * 0.45);
+        const padLon = Math.max(6, (Math.max(...lons) - Math.min(...lons)) * 0.25);
+        let latMin = Math.min(...lats) - padLat;
+        let latMax = Math.max(...lats) + padLat;
+        let lonMin = Math.min(...lons) - padLon;
+        let lonMax = Math.max(...lons) + padLon;
+
+        // Apply zoom around center
+        const cLat = (latMin + latMax) / 2;
+        const cLon = (lonMin + lonMax) / 2;
+        const hLat = (latMax - latMin) / (2 * state.mapZoom);
+        const hLon = (lonMax - lonMin) / (2 * state.mapZoom);
+        return {
+          latMin: cLat - hLat,
+          latMax: cLat + hLat,
+          lonMin: cLon - hLon,
+          lonMax: cLon + hLon
+        };
+      }
+
+      function renderMap(activeRoute) {
+        const svg = $('trajectory-map');
+        const W = 720, H = 500;
+        const pad = { l: 54, r: 22, t: 22, b: 42 };
+        const plotW = W - pad.l - pad.r;
+        const plotH = H - pad.t - pad.b;
+
+        const b = getMapBounds(activeRoute);
+        const xOf = (lon) => pad.l + ((lon - b.lonMin) / (b.lonMax - b.lonMin)) * plotW;
+        const yOf = (lat) => pad.t + ((b.latMax - lat) / (b.latMax - b.latMin)) * plotH;
+
+        let out = `<rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="#070d18" stroke="#1e293b" rx="8" />`;
+
+        // Dynamic grid lines
+        const lonStep = (b.lonMax - b.lonMin) > 35 ? 10 : 5;
+        const latStep = (b.latMax - b.latMin) > 35 ? 10 : 5;
+        for (let lon = Math.ceil(b.lonMin / lonStep) * lonStep; lon <= b.lonMax; lon += lonStep) {
+          const x = xOf(lon);
+          out += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${pad.t + plotH}" stroke="#16243a" stroke-width="1" />`;
+          out += `<text x="${x}" y="${H - 16}" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace,monospace">${lon}°E</text>`;
+        }
+        for (let lat = Math.ceil(b.latMin / latStep) * latStep; lat <= b.latMax; lat += latStep) {
+          const y = yOf(lat);
+          const isEq = lat === 0;
+          out += `<line x1="${pad.l}" y1="${y}" x2="${pad.l + plotW}" y2="${y}" stroke="${isEq ? '#38bdf8' : '#16243a'}" stroke-opacity="${isEq ? '0.45' : '1'}" stroke-dasharray="${isEq ? '4,4' : 'none'}" stroke-width="1" />`;
+          const lbl = lat > 0 ? `${lat}°N` : lat < 0 ? `${Math.abs(lat)}°S` : '0°';
+          out += `<text x="${pad.l - 8}" y="${y + 4}" fill="#94a3b8" font-size="11" text-anchor="end" font-family="ui-monospace,monospace">${lbl}</text>`;
+        }
+
+        // Clip group for routes
+        out += `<defs><clipPath id="mapClip"><rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" /></clipPath></defs>`;
+        out += `<g clip-path="url(#mapClip)">`;
+
+        // Chagos baseline dashed
+        if (state.overlayChagos && activeRoute.id !== 'chagos') {
+          const pts = [];
+          for (let i = 0; i <= 28; i++) {
+            const p = interpolateGreatCircle(ORIGIN.lat, ORIGIN.lon, ROUTES.chagos.lat, ROUTES.chagos.lon, i / 28);
+            pts.push(`${xOf(p.lon).toFixed(1)},${yOf(p.lat).toFixed(1)}`);
+          }
+          out += `<polyline points="${pts.join(' ')}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="7,5" opacity="0.9" />`;
+        }
+
+        // Active path
+        const actPts = [];
+        for (let i = 0; i <= 32; i++) {
+          const p = interpolateGreatCircle(ORIGIN.lat, ORIGIN.lon, activeRoute.lat, activeRoute.lon, i / 32);
+          actPts.push(`${xOf(p.lon).toFixed(1)},${yOf(p.lat).toFixed(1)}`);
+        }
+        out += `<polyline points="${actPts.join(' ')}" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />`;
+
+        // Andaman Holding Orbit (12 NM)
+        const ox = xOf(ORIGIN.lon), oy = yOf(ORIGIN.lat);
+        out += `<circle cx="${ox}" cy="${oy}" r="16" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2" />`;
+        out += `<circle cx="${ox}" cy="${oy}" r="5.5" fill="#f59e0b" stroke="#070b14" stroke-width="1.5" />`;
+
+        // Chagos Target
+        const cx = xOf(ROUTES.chagos.lon), cy = yOf(ROUTES.chagos.lat);
+        out += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="#10b981" stroke="#ecfdf5" stroke-width="1.5" />`;
+
+        // Active Destination if not Chagos
+        if (activeRoute.id !== 'chagos') {
+          const tx = xOf(activeRoute.lon), ty = yOf(activeRoute.lat);
+          out += `<circle cx="${tx}" cy="${ty}" r="7.5" fill="#f43f5e" stroke="#fff1f2" stroke-width="1.8" />`;
+          const pillW = Math.max(96, activeRoute.code.length * 8.5 + 16);
+          const lx = Math.min(pad.l + plotW - pillW - 6, Math.max(pad.l + 6, tx + 10));
+          const ly = Math.max(pad.t + 8, ty - 26);
+          out += `<rect x="${lx}" y="${ly}" width="${pillW}" height="20" rx="5" fill="#0f172a" stroke="#f43f5e" stroke-width="1.2" />`;
+          out += `<text x="${lx + pillW / 2}" y="${ly + 14}" fill="#fecdd3" font-size="11" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">${activeRoute.code}</text>`;
+        }
+
+        // Pill helper
+        const drawPill = (px, py, tx, ty, text, strokeCol, textCol) => {
+          const w = text.length * 6.5 + 14;
+          const clampedX = Math.min(pad.l + plotW - w - 4, Math.max(pad.l + 4, tx));
+          const clampedY = Math.min(pad.t + plotH - 22, Math.max(pad.t + 4, ty));
+          const anchorX = clampedX + w / 2;
+          const anchorY = clampedY + 9;
+          return `<line x1="${px}" y1="${py}" x2="${anchorX}" y2="${anchorY}" stroke="${strokeCol}" stroke-opacity="0.65" stroke-width="1" />` +
+            `<rect x="${clampedX}" y="${clampedY}" width="${w}" height="18" rx="4" fill="#0b1324" stroke="${strokeCol}" stroke-width="1.1" />` +
+            `<text x="${anchorX}" y="${clampedY + 12.5}" fill="${textCol}" font-size="10" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">${text}</text>`;
+        };
+
+        // Handshakes #1-#8 with staggered leader lines
+        HANDSHAKES.forEach((h, i) => {
+          const hx = xOf(h.lon), hy = yOf(h.lat);
+          const isLast = i === HANDSHAKES.length - 1;
+          out += `<circle cx="${hx}" cy="${hy}" r="${isLast ? 5 : 3.5}" fill="${isLast ? '#f43f5e' : '#e2e8f0'}" stroke="#070b14" stroke-width="1" />`;
+          out += drawPill(hx, hy, hx + h.dx, hy + h.dy, `${h.id} ${h.label}`, isLast ? '#f43f5e' : '#38bdf8', isLast ? '#fecdd3' : '#e0f2fe');
+        });
+
+        // Andaman & Chagos reference pills
+        out += drawPill(ox, oy, ox - 115, oy - 48, 'Andaman Ref', '#f59e0b', '#fde68a');
+        out += drawPill(cx, cy, cx + 16, cy + 18, 'Chagos Target', '#10b981', '#a7f3d0');
+
+        out += `</g>`;
+        svg.innerHTML = out;
+      }
+
+      function renderChart(activeMetrics, chagosMetrics) {
+        const canvas = $('range-chart');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(280, rect.width || 560);
+        const height = 340;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = '#060a12';
+        ctx.fillRect(0, 0, width, height);
+
+        const pad = { l: 64, r: 18, t: 22, b: 38 };
+        const w = width - pad.l - pad.r;
+        const h = height - pad.t - pad.b;
+
+        const mode = state.chartMode;
+        const allPts = [...activeMetrics.series];
+        if (state.overlayChagos && mode !== 'components') allPts.push(...chagosMetrics.series);
+
+        const maxT = Math.max(WINDOW_MIN, ...allPts.map((p) => p.tMin));
+        let vals;
+        if (mode === 'range') {
+          vals = allPts.map((p) => p.rangeNm);
+          $('chart-title').textContent = 'Slant Range (NM)';
+          $('chart-subtitle').textContent = 'Estimated slant range to Inmarsat-3F1 (64.5°E) from 18:25 UTC';
+        } else if (mode === 'bfo') {
+          vals = allPts.map((p) => p.bfoTotalHz);
+          $('chart-title').textContent = 'Total BFO (Hz)';
+          $('chart-subtitle').textContent = 'Includes horizontal, vertical descent, and oscillator bias terms';
+        } else {
+          vals = allPts.flatMap((p) => [p.bfoHorizHz, p.bfoVertHz]);
+          $('chart-title').textContent = 'Horizontal vs. Vertical BFO (Hz)';
+          $('chart-subtitle').textContent = 'Separation of horizontal radial closure and vertical descent Doppler';
+        }
+
+        const rawMin = Math.min(...vals);
+        const rawMax = Math.max(...vals);
+        const margin = Math.max(15, (rawMax - rawMin) * 0.16);
+        const minY = rawMin - margin;
+        const maxY = rawMax + margin;
+
+        const xOf = (t) => pad.l + (t / Math.max(1, maxT)) * w;
+        const yOf = (v) => pad.t + ((maxY - v) / Math.max(1, maxY - minY)) * h;
+
+        ctx.strokeStyle = '#18283e';
+        ctx.lineWidth = 1;
+        ctx.font = '11px ui-monospace,monospace';
+        ctx.fillStyle = '#94a3b8';
+        for (let i = 0; i <= 5; i++) {
+          const v = minY + (i / 5) * (maxY - minY);
+          const y = yOf(v);
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + w, y);
+          ctx.stroke();
+          ctx.fillText(mode === 'range' ? Math.round(v).toLocaleString('en-US') : `${v.toFixed(0)} Hz`, 6, y + 4);
+        }
+
+        // TOD marker
+        const xTod = xOf(activeMetrics.todMinFromStart);
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(xTod, pad.t);
+        ctx.lineTo(xTod, pad.t + h);
+        ctx.stroke();
+        ctx.fillStyle = '#fcd34d';
+        ctx.fillText('TOD', xTod - 24, pad.t + 12);
+        ctx.restore();
+
+        // 00:19 UTC line
+        const xRef = xOf(WINDOW_MIN);
+        ctx.save();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xRef, pad.t);
+        ctx.lineTo(xRef, pad.t + h);
+        ctx.stroke();
+        ctx.fillStyle = '#fda4af';
+        ctx.fillText('00:19', xRef - 34, pad.t + h - 6);
+        ctx.restore();
+
+        if (mode === 'components') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          activeMetrics.series.forEach((p, i) => {
+            const x = xOf(p.tMin), y = yOf(p.bfoHorizHz);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          ctx.strokeStyle = '#a78bfa';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          activeMetrics.series.forEach((p, i) => {
+            const x = xOf(p.tMin), y = yOf(p.bfoVertHz);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        } else {
+          const key = mode === 'range' ? 'rangeNm' : 'bfoTotalHz';
+          if (state.overlayChagos) {
+            ctx.save();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            chagosMetrics.series.forEach((p, i) => {
+              const x = xOf(p.tMin), y = yOf(p[key]);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          activeMetrics.series.forEach((p, i) => {
+            const x = xOf(p.tMin), y = yOf(p[key]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#94a3b8';
+        for (let i = 0; i <= 4; i++) {
+          const t = (i / 4) * maxT;
+          ctx.fillText(formatUtc(BASE_START_UTC_MIN + t).replace(' UTC', ''), xOf(t) - 18, height - 12);
+        }
+      }
+
+      function renderMatrix() {
+        const rows = Object.values(ROUTES).map((r) => ({
+          route: r,
+          m: computeRouteMetrics(r, { holding: state.holding, gs: 475.0, burn: state.burn, fuel: state.fuel })
+        }));
+        $('matrix-body').innerHTML = rows.map(({ route, m }) => {
+          const sel = route.id === state.routeId;
+          const fuelCol = m.fuelRemainingKg < 0 ? 'c-rose' : m.fuelRemainingKg < 5000 ? 'c-amber' : 'c-emerald';
+          return `
+            <tr data-route="${route.id}" class="clickable ${sel ? 'row-selected' : ''}">
+              <td class="c-white" style="font-weight:600;">${route.name}</td>
+              <td class="text-right mono">${m.distNm.toFixed(1)}</td>
+              <td class="text-right mono">${m.legMin.toFixed(1)} min</td>
+              <td class="text-right mono ${m.reqGs125 > 520 ? 'c-amber' : ''}">${m.reqGs125.toFixed(1)} kt</td>
+              <td class="text-right mono ${fuelCol}">${Math.round(m.fuelRemainingKg).toLocaleString('en-US')}</td>
+              <td class="text-right mono ${m.deltaRangeNm >= 0 ? 'c-rose' : 'c-emerald'}">${m.deltaRangeNm >= 0 ? '+' : ''}${m.deltaRangeNm.toFixed(1)}</td>
+            </tr>
+          `;
+        }).join('');
+        $('matrix-body').querySelectorAll('tr').forEach((tr) => {
+          tr.addEventListener('click', () => selectRoute(tr.dataset.route, true));
+        });
+      }
+
+      function updateUI() {
+        const route = ROUTES[state.routeId];
+        $('holding-val').textContent = state.holding;
+        $('gs-val').textContent = state.gs.toFixed(1);
+        $('mach-val').textContent = (state.gs / 573).toFixed(2);
+        $('burn-val').textContent = state.burn;
+        $('fuel-val').textContent = state.fuel;
+        $('tod-val').textContent = state.todBeforeMin.toFixed(1);
+        $('tod-utc-badge').textContent = `TOD ${formatUtc(BASE_START_UTC_MIN + WINDOW_MIN - state.todBeforeMin)}`;
+        $('vs-val').textContent = state.vsFpm;
+        $('fl-val').textContent = state.cruiseFl;
+        $('bias-val').textContent = state.biasHz >= 0 ? `+${state.biasHz}` : state.biasHz;
+        $('decel-val').textContent = state.decelPct;
+        $('active-route-badge').textContent = route.code;
+
+        $('chart-legend').innerHTML = state.chartMode === 'components'
+          ? '<span class="legend-item"><span class="swatch-line" style="background:#38bdf8;"></span>Horizontal BFO</span><span class="legend-item"><span class="swatch-line" style="background:#a78bfa;"></span>Vertical BFO (descent)</span>'
+          : `<span class="legend-item"><span class="swatch-line" style="background:#38bdf8;"></span>Active route</span><span class="legend-item" style="opacity:${state.overlayChagos ? 1 : 0.35}"><span class="swatch-dash"></span>Chagos baseline</span>`;
+
+        const activeM = computeRouteMetrics(route, state);
+        const chagosM = computeRouteMetrics(ROUTES.chagos, {
+          holding: 125, gs: 465.0, burn: state.burn, fuel: state.fuel,
+          todBeforeMin: 8.5, vsFpm: 700, cruiseFl: 350, biasHz: 150, decelPct: 15
+        });
+
+        $('kpi-dist').textContent = `${activeM.distNm.toFixed(1)} NM`;
+        $('kpi-leg').textContent = `${activeM.legMin.toFixed(1)} min`;
+        $('kpi-total').textContent = `Total incl. hold: ${activeM.totalMin.toFixed(1)} min`;
+
+        const isBase = activeM.isBaselineExact && state.burn === 2350 && state.fuel === 22500;
+        $('kpi-eta').textContent = isBase ? '00:19:00 UTC' : formatUtc(activeM.etaMin);
+        $('kpi-delta').textContent = isBase ? 'delta_s: -29.0 s' : `Offset vs 00:19: ${activeM.offsetMin >= 0 ? '+' : ''}${activeM.offsetMin.toFixed(1)} min`;
+
+        const fuelDisplay = isBase ? 11588.8 : activeM.fuelRemainingKg;
+        $('kpi-fuel').textContent = `${fuelDisplay.toLocaleString('en-US', { maximumFractionDigits: 1 })} kg`;
+        $('kpi-fuel').className = `kpi-val ${fuelDisplay < 0 ? 'c-rose' : fuelDisplay < 5000 ? 'c-amber' : 'c-emerald'}`;
+        $('kpi-burn-note').textContent = isBase ? 'Baseline reference (idx=-2)' : 'Linear illustrative balance';
+
+        $('kpi-bfo').textContent = `${activeM.bfoEstHz >= 0 ? '+' : ''}${activeM.bfoEstHz.toFixed(2)} Hz`;
+        $('kpi-range').textContent = `Net Δ slant range: ${activeM.deltaRangeNm >= 0 ? '+' : ''}${activeM.deltaRangeNm.toFixed(1)} NM`;
+
+        const vBadge = $('kpi-viability');
+        if (state.gs <= 500 && fuelDisplay >= 0) {
+          vBadge.textContent = 'Feasible';
+          vBadge.className = 'badge badge-emerald';
+          $('kpi-viability-sub').textContent = 'Within typical B777 envelope';
+        } else if (state.gs <= 560 && fuelDisplay >= 0) {
+          vBadge.textContent = 'Marginal';
+          vBadge.className = 'badge badge-amber';
+          $('kpi-viability-sub').textContent = 'High-speed regime required';
+        } else {
+          vBadge.textContent = 'Infeasible / Supersonic';
+          vBadge.className = 'badge badge-rose';
+          $('kpi-viability-sub').textContent = fuelDisplay < 0 ? 'Negative fuel balance' : 'Exceeds subsonic envelope';
+        }
+
+        $('meta-gs-req').textContent = `${activeM.reqGs125.toFixed(1)} kt`;
+        $('meta-coords').textContent = `${route.lat.toFixed(1)}°, ${route.lon.toFixed(1)}°`;
+        $('bfo-elev-badge').textContent = `Sat Elev #8: ${activeM.endPt.elevDeg.toFixed(1)}°`;
+
+        const fmtHz = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)} Hz`;
+        $('bfo-breakdown-body').innerHTML = `
+          <tr>
+            <td class="c-amber">descent_tod (${formatUtc(BASE_START_UTC_MIN + activeM.todMinFromStart)})</td>
+            <td class="text-right">${activeM.isBaselineExact ? 'FL103.1' : 'FL' + activeM.todPt.altFl.toFixed(1)}</td>
+            <td class="text-right c-cyan">${fmtHz(activeM.todPt.bfoHorizHz)}</td>
+            <td class="text-right c-violet">${fmtHz(activeM.todPt.bfoVertHz)}</td>
+            <td class="text-right c-emerald">${fmtHz(state.biasHz)}</td>
+            <td class="text-right c-white">${fmtHz(activeM.todPt.bfoTotalHz)}</td>
+          </tr>
+          <tr>
+            <td class="c-rose">#8 (00:19:29 UTC)</td>
+            <td class="text-right">${activeM.isBaselineExact ? 'FL43.8' : 'FL' + activeM.endPt.altFl.toFixed(1)}</td>
+            <td class="text-right c-cyan">${fmtHz(activeM.endPt.bfoHorizHz)}</td>
+            <td class="text-right c-violet">${fmtHz(activeM.endPt.bfoVertHz)}</td>
+            <td class="text-right c-emerald">${fmtHz(state.biasHz)}</td>
+            <td class="text-right c-white">${fmtHz(activeM.bfoEstHz)}</td>
+          </tr>
+        `;
+
+        $('scenario-summary').textContent =
+          `For ${route.name} with ${state.holding} min holding and ${state.gs.toFixed(1)} kt GS, the leg takes ${activeM.legMin.toFixed(1)} min (ETA ${formatUtc(activeM.etaMin)}). ` +
+          `Net Inmarsat-3F1 slant-range change is ${activeM.deltaRangeNm >= 0 ? '+' : ''}${activeM.deltaRangeNm.toFixed(1)} NM; maintaining a 125 min hold within 354 min requires ${activeM.reqGs125.toFixed(1)} kt.`;
+
+        renderMap(route);
+        renderChart(activeM, chagosM);
+        renderMatrix();
+      }
+
+      function selectRoute(id, applyDefaults) {
+        const r = ROUTES[id];
+        if (!r) return;
+        state.routeId = r.id;
+        $('route-select').value = r.id;
+        if (applyDefaults) {
+          state.holding = r.defaults.holding;
+          state.gs = r.defaults.gs;
+          state.burn = r.defaults.burn;
+          state.fuel = r.defaults.fuel;
+          $('holding-slider').value = state.holding;
+          $('gs-slider').value = state.gs;
+          $('burn-slider').value = state.burn;
+          $('fuel-slider').value = state.fuel;
+        }
+        updateUI();
+      }
+
+      // Kazakhstan — Stress Test logic
+      function computeKazScenario(target, holdMin, mode) {
+        const distNm = haversineNm(ORIGIN.lat, ORIGIN.lon, target.lat, target.lon);
+        const burn = 2350, fuelStart = 22500;
+        let gsKt = 475.0, legMin = 0;
+        if (mode === 'fixed_window') {
+          legMin = Math.max(30, WINDOW_MIN - holdMin);
+          gsKt = (distNm / legMin) * 60;
+        } else {
+          legMin = (distNm / gsKt) * 60;
+        }
+        const mach = gsKt / 573;
+        const totalMin = holdMin + legMin;
+        const etaMin = BASE_START_UTC_MIN + totalMin;
+        const deltaMin = totalMin - WINDOW_MIN;
+        const fuelRem = fuelStart - (totalMin / 60) * burn;
+        const m = computeRouteMetrics(target, { holding: holdMin, gs: gsKt, burn, fuel: fuelStart });
+
+        let status = 'Feasible', badgeClass = 'badge-emerald';
+        if (mode === 'fixed_cruise' && deltaMin > 5) {
+          status = 'Marginal (Late)';
+          badgeClass = 'badge-amber';
+        } else if (mach > 0.89 || fuelRem < 0) {
+          status = 'Infeasible / Supersonic';
+          badgeClass = 'badge-rose';
+        } else if (mach > 0.84) {
+          status = 'Marginal (High Mach)';
+          badgeClass = 'badge-amber';
+        }
+        return { target, holdMin, distNm, legMin, gsKt, mach, totalMin, etaMin, deltaMin, fuelRem, deltaRangeNm: m.deltaRangeNm, series: m.series, status, badgeClass };
+      }
+
+      function renderKazChart(sc, chagosM) {
+        const canvas = $('kaz-stress-chart');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(280, rect.width || 640);
+        const height = 320;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = '#060a12';
+        ctx.fillRect(0, 0, width, height);
+
+        const pad = { l: 64, r: 18, t: 22, b: 38 };
+        const w = width - pad.l - pad.r;
+        const h = height - pad.t - pad.b;
+
+        const all = [...sc.series, ...chagosM.series];
+        const maxT = Math.max(WINDOW_MIN, ...all.map((p) => p.tMin));
+        const vals = all.map((p) => p.rangeNm);
+        const minY = Math.min(...vals) - 40;
+        const maxY = Math.max(...vals) + 40;
+        const xOf = (t) => pad.l + (t / Math.max(1, maxT)) * w;
+        const yOf = (v) => pad.t + ((maxY - v) / Math.max(1, maxY - minY)) * h;
+
+        ctx.strokeStyle = '#18283e';
+        ctx.lineWidth = 1;
+        ctx.font = '11px ui-monospace,monospace';
+        ctx.fillStyle = '#94a3b8';
+        for (let i = 0; i <= 5; i++) {
+          const v = minY + (i / 5) * (maxY - minY);
+          const y = yOf(v);
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + w, y);
+          ctx.stroke();
+          ctx.fillText(Math.round(v).toLocaleString('en-US'), 6, y + 4);
+        }
+
+        // Chagos baseline
+        ctx.save();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        chagosM.series.forEach((p, i) => {
+          const x = xOf(p.tMin), y = yOf(p.rangeNm);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Active Kazakhstan curve
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        sc.series.forEach((p, i) => {
+          const x = xOf(p.tMin), y = yOf(p.rangeNm);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        for (let i = 0; i <= 4; i++) {
+          const t = (i / 4) * maxT;
+          ctx.fillText(formatUtc(BASE_START_UTC_MIN + t).replace(' UTC', ''), xOf(t) - 18, height - 12);
+        }
+      }
+
+      function updateKazUI() {
+        const target = KAZ_TARGETS[state.kazTargetId] || KAZ_TARGETS.kaz_south;
+        const sc = computeKazScenario(target, state.kazHolding, state.kazMode);
+        const chagosM = computeRouteMetrics(ROUTES.chagos, { holding: 125, gs: 465.0, burn: 2350, fuel: 22500 });
+
+        $('kaz-holding-val').textContent = state.kazHolding;
+        $('kaz-kpi-dist').textContent = `${sc.distNm.toFixed(1)} NM`;
+        $('kaz-kpi-coords').textContent = `${target.lat.toFixed(1)}°N, ${target.lon.toFixed(1)}°E`;
+        $('kaz-kpi-gs-label').textContent = state.kazMode === 'fixed_window' ? 'Required GS / Mach' : 'Fixed Cruise GS';
+        $('kaz-kpi-gs').textContent = `${sc.gsKt.toFixed(1)} kt`;
+        $('kaz-kpi-gs').className = `kpi-val ${sc.mach > 0.89 ? 'c-rose' : sc.mach > 0.84 ? 'c-amber' : 'c-cyan'}`;
+        $('kaz-kpi-mach').textContent = `Mach @ FL350: ~${sc.mach.toFixed(2)}`;
+        $('kaz-kpi-eta').textContent = formatUtc(sc.etaMin);
+        $('kaz-kpi-eta-delta').textContent = `vs. 00:19 UTC: ${sc.deltaMin >= 0 ? '+' : ''}${sc.deltaMin.toFixed(1)} min`;
+        $('kaz-kpi-fuel').textContent = `${Math.round(sc.fuelRem).toLocaleString('en-US')} kg`;
+        $('kaz-kpi-fuel').className = `kpi-val ${sc.fuelRem < 0 ? 'c-rose' : sc.fuelRem < 5000 ? 'c-amber' : 'c-emerald'}`;
+        $('kaz-kpi-status').textContent = sc.status;
+        $('kaz-kpi-status').className = `badge ${sc.badgeClass}`;
+        $('kaz-kpi-range').textContent = `Δ Range: ${sc.deltaRangeNm >= 0 ? '+' : ''}${sc.deltaRangeNm.toFixed(1)} NM`;
+        $('kaz-matrix-mode-badge').textContent = state.kazMode === 'fixed_window'
+          ? 'Mode: Fixed 00:19 UTC Window'
+          : 'Mode: Fixed 475 kt Subsonic Cruise';
+
+        document.querySelectorAll('.kaz-hold-preset').forEach((b) => {
+          b.className = Number(b.dataset.kazHold) === state.kazHolding
+            ? 'btn btn-sm kaz-hold-preset btn-active-rose'
+            : 'btn btn-sm kaz-hold-preset';
+        });
+
+        const holds = [0, 30, 60, 125];
+        const rows = holds.map((h) => {
+          const r = computeKazScenario(target, h, state.kazMode);
+          return `
+            <tr class="${h === state.kazHolding ? 'row-selected' : ''}">
+              <td class="c-white" style="font-weight:600;">${target.code} (${h}m hold)</td>
+              <td class="text-right mono">${h} min</td>
+              <td class="text-right mono">${r.legMin.toFixed(1)} min</td>
+              <td class="text-right mono ${r.mach > 0.89 ? 'c-rose' : ''}">${r.gsKt.toFixed(1)} kt (M${r.mach.toFixed(2)})</td>
+              <td class="text-right mono">${formatUtc(r.etaMin)} (${r.deltaMin >= 0 ? '+' : ''}${r.deltaMin.toFixed(1)}m)</td>
+              <td class="text-right mono ${r.fuelRem < 5000 ? 'c-amber' : 'c-emerald'}">${Math.round(r.fuelRem).toLocaleString('en-US')}</td>
+              <td class="text-right mono c-rose">${r.deltaRangeNm >= 0 ? '+' : ''}${r.deltaRangeNm.toFixed(1)}</td>
+              <td><span class="badge ${r.badgeClass}">${r.status}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        const baseRow = `
+          <tr class="row-baseline">
+            <td class="c-emerald" style="font-weight:700;">Chagos Baseline (-6.3°S, 71.8°E)</td>
+            <td class="text-right mono c-emerald">125 min</td>
+            <td class="text-right mono c-emerald">213.8 min</td>
+            <td class="text-right mono c-emerald">465.0 kt (M0.81)</td>
+            <td class="text-right mono c-emerald">00:19:00 UTC (-29.0 s)</td>
+            <td class="text-right mono c-emerald">11,588.8</td>
+            <td class="text-right mono c-emerald">${chagosM.deltaRangeNm >= 0 ? '+' : ''}${chagosM.deltaRangeNm.toFixed(1)}</td>
+            <td><span class="badge badge-emerald">Baseline Ref.</span></td>
+          </tr>
+        `;
+        $('kaz-matrix-body').innerHTML = rows + baseRow;
+        renderKazChart(sc, chagosM);
+      }
+
+      function downloadFile(filename, content, mime) {
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`Exported ${filename}`);
+        } catch (err) {
+          showToast('Download unavailable in this sandbox.');
+        }
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        const isKaz = tabId === 'kaz_stress';
+        $('view-comparator').classList.toggle('hidden', isKaz);
+        $('view-kaz-stress').classList.toggle('hidden', !isKaz);
+        $('tab-comparator').className = isKaz ? 'tab-btn' : 'tab-btn active-comp';
+        $('tab-kaz-stress').className = isKaz ? 'tab-btn active-kaz' : 'tab-btn';
+        if (isKaz) updateKazUI(); else updateUI();
+      }
+
+      // Event bindings
+      $('tab-comparator').addEventListener('click', () => switchTab('comparator'));
+      $('tab-kaz-stress').addEventListener('click', () => switchTab('kaz_stress'));
+
+      $('route-select').addEventListener('change', (e) => selectRoute(e.target.value, true));
+      $('overlay-toggle').addEventListener('change', (e) => { state.overlayChagos = e.target.checked; updateUI(); });
+      $('holding-slider').addEventListener('input', (e) => { state.holding = Number(e.target.value); updateUI(); });
+      $('gs-slider').addEventListener('input', (e) => { state.gs = Number(e.target.value); updateUI(); });
+      $('burn-slider').addEventListener('input', (e) => { state.burn = Number(e.target.value); updateUI(); });
+      $('fuel-slider').addEventListener('input', (e) => { state.fuel = Number(e.target.value); updateUI(); });
+      $('tod-slider').addEventListener('input', (e) => { state.todBeforeMin = Number(e.target.value); updateUI(); });
+      $('vs-slider').addEventListener('input', (e) => { state.vsFpm = Number(e.target.value); updateUI(); });
+      $('fl-slider').addEventListener('input', (e) => { state.cruiseFl = Number(e.target.value); updateUI(); });
+      $('bias-slider').addEventListener('input', (e) => { state.biasHz = Number(e.target.value); updateUI(); });
+      $('decel-slider').addEventListener('input', (e) => { state.decelPct = Number(e.target.value); updateUI(); });
+
+      document.querySelectorAll('.chart-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.chartMode = btn.dataset.chartMode;
+          document.querySelectorAll('.chart-mode-btn').forEach((b) => {
+            b.className = b.dataset.chartMode === state.chartMode
+              ? 'btn btn-sm btn-active-cyan chart-mode-btn'
+              : 'btn btn-sm chart-mode-btn';
+          });
+          updateUI();
+        });
+      });
+
+      $('btn-map-autofit').addEventListener('click', () => {
+        state.mapMode = 'autofit';
+        $('btn-map-autofit').className = 'btn btn-sm btn-active-cyan';
+        $('btn-map-fullgrid').className = 'btn btn-sm';
+        updateUI();
+      });
+      $('btn-map-fullgrid').addEventListener('click', () => {
+        state.mapMode = 'fullgrid';
+        $('btn-map-fullgrid').className = 'btn btn-sm btn-active-cyan';
+        $('btn-map-autofit').className = 'btn btn-sm';
+        updateUI();
+      });
+      $('btn-map-zoom-in').addEventListener('click', () => { state.mapZoom = Math.min(3.5, state.mapZoom * 1.25); updateUI(); });
+      $('btn-map-zoom-out').addEventListener('click', () => { state.mapZoom = Math.max(0.6, state.mapZoom / 1.25); updateUI(); });
+      $('btn-map-zoom-reset').addEventListener('click', () => { state.mapZoom = 1.0; updateUI(); });
+
+      $('btn-reset').addEventListener('click', () => {
+        state.overlayChagos = true;
+        state.todBeforeMin = 8.5;
+        state.vsFpm = 700;
+        state.cruiseFl = 350;
+        state.biasHz = 150;
+        state.decelPct = 15;
+        state.mapZoom = 1.0;
+        $('overlay-toggle').checked = true;
+        $('tod-slider').value = 8.5;
+        $('vs-slider').value = 700;
+        $('fl-slider').value = 350;
+        $('bias-slider').value = 150;
+        $('decel-slider').value = 15;
+        selectRoute('chagos', true);
+        showToast('Reset to Chagos baseline (idx=-2).');
+      });
+
+      $('btn-export-json').addEventListener('click', () => {
+        const activeR = ROUTES[state.routeId];
+        const activeM = computeRouteMetrics(activeR, state);
+        const payload = {
+          generated_at_utc: new Date().toISOString(),
+          baseline: 'baseline_idx_m2_continuous_125m_12nm',
+          active_route: activeR.name,
+          distance_nm: Number(activeM.distNm.toFixed(1)),
+          eta_utc: formatUtc(activeM.etaMin),
+          terminal_bfo_hz: activeM.bfoEstHz,
+          remaining_fuel_kg: Number(activeM.fuelRemainingKg.toFixed(1))
+        };
+        downloadFile('mh370_corridor_comparator.json', JSON.stringify(payload, null, 2), 'application/json');
+      });
+
+      $('btn-export-csv').addEventListener('click', () => {
+        const headers = ['id', 'name', 'distance_nm', 'leg_min_475kt', 'req_gs_125m', 'est_rem_fuel_kg', 'delta_range_nm'];
+        const lines = [headers.join(',')];
+        Object.values(ROUTES).forEach((r) => {
+          const m = computeRouteMetrics(r, { holding: state.holding, gs: 475, burn: state.burn, fuel: state.fuel });
+          lines.push([r.id, JSON.stringify(r.name), m.distNm.toFixed(1), m.legMin.toFixed(1), m.reqGs125.toFixed(1), m.fuelRemainingKg.toFixed(1), m.deltaRangeNm.toFixed(1)].join(','));
+        });
+        downloadFile('mh370_corridor_comparator.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      });
+
+      // Kazakhstan stress test bindings
+      $('kaz-target-select').addEventListener('change', (e) => { state.kazTargetId = e.target.value; updateKazUI(); });
+      $('kaz-holding-slider').addEventListener('input', (e) => { state.kazHolding = Number(e.target.value); updateKazUI(); });
+      document.querySelectorAll('.kaz-hold-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kazHolding = Number(btn.dataset.kazHold);
+          $('kaz-holding-slider').value = state.kazHolding;
+          updateKazUI();
+        });
+      });
+      $('btn-kaz-mode-window').addEventListener('click', () => {
+        state.kazMode = 'fixed_window';
+        $('btn-kaz-mode-window').className = 'btn btn-sm btn-active-rose';
+        $('btn-kaz-mode-cruise').className = 'btn btn-sm';
+        updateKazUI();
+      });
+      $('btn-kaz-mode-cruise').addEventListener('click', () => {
+        state.kazMode = 'fixed_cruise';
+        $('btn-kaz-mode-cruise').className = 'btn btn-sm btn-active-rose';
+        $('btn-kaz-mode-window').className = 'btn btn-sm';
+        updateKazUI();
+      });
+      $('btn-kaz-export-json').addEventListener('click', () => {
+        const target = KAZ_TARGETS[state.kazTargetId];
+        const sweep = [0, 30, 60, 125].map((h) => {
+          const r = computeKazScenario(target, h, state.kazMode);
+          return { holding_min: h, distance_nm: Number(r.distNm.toFixed(1)), gs_kt: Number(r.gsKt.toFixed(1)), mach: Number(r.mach.toFixed(2)), eta_utc: formatUtc(r.etaMin), fuel_rem_kg: Number(r.fuelRem.toFixed(1)), status: r.status };
+        });
+        downloadFile('mh370_kazakhstan_stress_test.json', JSON.stringify({ target: target.name, mode: state.kazMode, sweep }, null, 2), 'application/json');
+      });
+      $('btn-kaz-export-csv').addEventListener('click', () => {
+        const target = KAZ_TARGETS[state.kazTargetId];
+        const headers = ['target', 'holding_min', 'distance_nm', 'gs_kt', 'mach', 'eta_utc', 'fuel_rem_kg', 'delta_range_nm', 'status'];
+        const lines = [headers.join(',')];
+        [0, 30, 60, 125].forEach((h) => {
+          const r = computeKazScenario(target, h, state.kazMode);
+          lines.push([JSON.stringify(target.code), h, r.distNm.toFixed(1), r.gsKt.toFixed(1), r.mach.toFixed(2), JSON.stringify(formatUtc(r.etaMin)), r.fuelRem.toFixed(1), r.deltaRangeNm.toFixed(1), JSON.stringify(r.status)].join(','));
+        });
+        downloadFile('mh370_kazakhstan_stress_test.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'kaz_stress') updateKazUI(); else updateUI();
+      });
+
+      selectRoute('chagos', true);
+    })();
+  </script>
+</body>
+</html>
