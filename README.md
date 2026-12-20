@@ -1,14 +1,8 @@
 # mh370-bfo-comparator
-# MH370 Kinematic & 3D Doppler (BFO) Comparator
-
-A self-contained, offline-compatible HTML/JS application designed to evaluate and compare flight-path equifinality and parameter sensitivity across southern and northern corridor hypotheses for MH370, built on a unified kinematic and 3D Doppler (BFO) framework.
-
-## Live Demo & Files
-
+# Index.html
+A self-contained, offline-compatible HTML/JS application datsef-containedtained, offline-compatible HTML/JS application designed to evaluate and compare flight-path equifinality and parameter sensitivity across southern and northern corridor hypotheses for MH370, built on a unified kinematic and 3D Doppler (BFO) frameworkEnglish# Live Demo &lnglis
 * **English version (main):** `./index.html` (source: `mh370_kinematic_bfo_comparator_en.html`)
-* **Spanish version:** `./es.html` (source: `mh370_comparador_cinematico.html`)
-
-*(No external CDN or build step required — all styling, SVG mapping, and HTML5 Canvas charts are embedded locally for reliable offline and GitHub Pages rendering.)*
+* **Spanish version:** `./es.html` (source: `mh370_comparador_cinematico.htmlexernal external CDN or build step required — all styling, SVG mapping, and HTML5 Canvas charts are embedded locally for reliable offline and GitHub Pages rendering.)*
 
 ## Key Features
 
